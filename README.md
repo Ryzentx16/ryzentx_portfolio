@@ -20,6 +20,10 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
+## Contact form
+
+The contact form posts to `/api/contact`, which sends the email from the server. Copy `.env.example` to `.env.local` and fill in the values, and set the same variables on the host. The site must run as a Node.js app (`next start`); a static export has no API route.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
