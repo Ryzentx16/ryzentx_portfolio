@@ -7,19 +7,12 @@ import {
   Box,
   Paper,
 } from "@mui/material";
-import { Resend } from "resend";
 
-const resend = new Resend("re_3tPwgJpU_NNRUUPq9QwCHfxkCbEtD5Fbk");
-
-const myEmail = "abd123abdo.com@gmail.com";
+const emptyForm = { senderEmail: "", subject: "", message: "" };
 
 const EmailForm = () => {
-  const [formData, setFormData] = useState({
-    senderEmail: "",
-    recipientEmail: myEmail,
-    subject: "",
-    message: "",
-  });
+  const [formData, setFormData] = useState(emptyForm);
+  const [sending, setSending] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -29,29 +22,26 @@ const EmailForm = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Replace this with your email sending logic
-    console.log(formData);
-    resend.emails
-      .send({
-        from: formData.recipientEmail,
-        to: formData.senderEmail,
-        subject: formData.subject,
-        html: formData.message,
-      })
-      .then((data, error) => {
-        alert("Email sent successfully!");
-        setFormData({
-          senderEmail: "",
-          recipientEmail: myEmail,
-          subject: "",
-          message: "",
-        });
-      })
-      .catch((e) => {
-        console.log(e);
+    setSending(true);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
       });
+      if (!response.ok) {
+        const { error } = await response.json().catch(() => ({}));
+        throw new Error(error || "The message could not be sent.");
+      }
+      alert("Email sent successfully!");
+      setFormData(emptyForm);
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -93,6 +83,7 @@ const EmailForm = () => {
               }}
               label="Your Email"
               name="senderEmail"
+              type="email"
               value={formData.senderEmail}
               onChange={handleChange}
               required
@@ -160,6 +151,7 @@ const EmailForm = () => {
               variant="contained"
               color="primary"
               fullWidth
+              disabled={sending}
               sx={{ marginTop: 2 }}
             >
               Send Email
